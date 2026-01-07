@@ -1,0 +1,30 @@
+# Core dependencies for TikZ Image Generator
+# Install at least one LLM provider based on your needs
+
+# OpenAI provider (recommended)
+openai>=1.0.0
+
+# Anthropic provider (alternative)
+# anthropic>=0.18.0
+
+# Local LLM provider (Ollama)
+# requests>=2.31.0
+
+# Web server (for development)
+flask>=2.3.0
+flask-cors>=4.0.0
+
+# Environment variable management
+python-dotenv>=1.0.0
+
+# PDF processing for automatic DPI calculation
+PyPDF2>=3.0.0
+
+# Image processing for verification
+Pillow>=10.0.0
+
+# For all providers, install with:
+# pip install -r requirements.txt
+# OR
+# pip install tikz-image-generator[all]
+

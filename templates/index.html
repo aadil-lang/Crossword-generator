@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikZ Image Generator</title>
+    <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>🎨 TikZ Generator</h2>
+                <button class="btn-icon" id="toggleSidebar" aria-label="Toggle sidebar">
+                    <span>☰</span>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-view="generate">
+                    <span class="icon">✨</span>
+                    <span>Generate</span>
+                </button>
+                <button class="nav-item" data-view="history">
+                    <span class="icon">📚</span>
+                    <span>History</span>
+                    <span class="badge" id="historyCount">0</span>
+                </button>
+                <button class="nav-item" data-view="settings">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="status-indicator" id="statusIndicator">
+                    <span class="status-dot"></span>
+                    <span>Checking...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Generate View -->
+            <div class="view active" id="view-generate">
+                <div class="view-header">
+                    <h1>Generate Image</h1>
+                    <p>Describe the image you want to create</p>
+                </div>
+
+                <div class="content-grid">
+                    <div class="panel panel-form">
+                        <h2>Image Description</h2>
+                        <form id="generateForm">
+                            <div class="form-group">
+                                <label for="description">Description *</label>
+                                <textarea 
+                                    id="description" 
+                                    name="description" 
+                                    placeholder="e.g., A red circle with a blue square inside it, both centered"
+                                    rows="4"
+                                    required
+                                ></textarea>
+                                <div class="char-count">
+                                    <span id="charCount">0</span> characters
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="provider">LLM Provider</label>
+                                    <select id="provider" name="provider">
+                                        <option value="openai">OpenAI</option>
+                                        <option value="anthropic">Anthropic</option>
+                                        <option value="local">Local (Ollama)</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="model">Model</label>
+                                    <input type="text" id="model" name="model" placeholder="Auto (default)">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="dpi">DPI (optional - auto-calculated if empty)</label>
+                                    <input type="number" id="dpi" name="dpi" value="" placeholder="Auto" min="72" max="1200">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="temperature">Temperature</label>
+                                    <input type="range" id="temperature" name="temperature" min="0" max="2" step="0.1" value="0.3">
+                                    <div class="range-value">
+                                        <span id="temperatureValue">0.3</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="info-box">
+                                <p><strong>Note:</strong> API keys are configured on the server via environment variables for security.</p>
+                                <p class="info-hint">Set OPENAI_API_KEY or ANTHROPIC_API_KEY in your environment.</p>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" id="generateBtn">
+                                <span class="btn-text">Generate Image</span>
+                                <span class="btn-loader" style="display: none;">
+                                    <span class="spinner"></span>
+                                </span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="panel panel-result" id="resultPanel" style="display: none;">
+                        <h2>Generated Image</h2>
+                        <div class="result-content">
+                            <div class="image-container">
+                                <div class="image-zoom-wrapper" id="imageZoomWrapper">
+                                    <img id="resultImage" src="" alt="Generated image">
+                                </div>
+                                <div class="image-actions">
+                                    <button class="btn-icon" id="zoomInBtn" title="Zoom In">
+                                        <span>🔍+</span>
+                                    </button>
+                                    <button class="btn-icon" id="zoomOutBtn" title="Zoom Out">
+                                        <span>🔍-</span>
+                                    </button>
+                                    <button class="btn-icon" id="zoomResetBtn" title="Reset Zoom">
+                                        <span>↺</span>
+                                    </button>
+                                    <button class="btn-icon" id="downloadBtn" title="Download">
+                                        <span>⬇️</span>
+                                    </button>
+                                    <button class="btn-icon" id="copyCodeBtn" title="Copy TikZ Code">
+                                        <span>📋</span>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="code-section">
+                                <div class="code-header">
+                                    <span>TikZ Code</span>
+                                    <button class="btn-text" id="toggleCode">Show</button>
+                                </div>
+                                <pre class="code-content" id="tikzCode" style="display: none;"></pre>
+                            </div>
+                            
+                            <div class="result-meta">
+                                <div class="meta-item">
+                                    <span class="meta-label">Provider:</span>
+                                    <span class="meta-value" id="resultProvider">-</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-label">Model:</span>
+                                    <span class="meta-value" id="resultModel">-</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-label">DPI:</span>
+                                    <span class="meta-value" id="resultDpi">-</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-label">Time:</span>
+                                    <span class="meta-value" id="resultTime">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History View -->
+            <div class="view" id="view-history">
+                <div class="view-header">
+                    <h1>Generation History</h1>
+                    <button class="btn btn-secondary" id="refreshHistory">Refresh</button>
+                </div>
+
+                <div class="history-container" id="historyContainer">
+                    <div class="empty-state">
+                        <span class="empty-icon">📭</span>
+                        <p>No generation history yet</p>
+                        <p class="empty-hint">Start generating images to see them here</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div class="view" id="view-settings">
+                <div class="view-header">
+                    <h1>Settings</h1>
+                </div>
+
+                <div class="panel">
+                    <h2>System Status</h2>
+                    <div class="status-grid" id="statusGrid">
+                        <div class="status-item">
+                            <span class="status-label">pdflatex</span>
+                            <span class="status-badge" id="statusPdflatex">Checking...</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">ImageMagick</span>
+                            <span class="status-badge" id="statusImagemagick">Checking...</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">pdftoppm</span>
+                            <span class="status-badge" id="statusPdftoppm">Checking...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>API Keys</h2>
+                    <div class="api-keys">
+                        <div class="api-key-item">
+                            <span>OpenAI API Key</span>
+                            <span class="api-status" id="apiOpenai">Not set</span>
+                        </div>
+                        <div class="api-key-item">
+                            <span>Anthropic API Key</span>
+                            <span class="api-status" id="apiAnthropic">Not set</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
