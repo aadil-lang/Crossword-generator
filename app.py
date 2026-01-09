@@ -26,17 +26,8 @@ app = Flask(__name__, static_folder='static', template_folder='templates')
 CORS(app)  # Enable CORS for API endpoints
 
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max file size
-
-# Use /tmp for serverless/containerized environments, or current directory for traditional hosting
-if os.getenv('RAILWAY_ENVIRONMENT') or os.getenv('DYNO') or os.getenv('FLY_APP_NAME'):
-    # Railway, Heroku, or Fly.io - use /tmp (writable in containers)
-    app.config['UPLOAD_FOLDER'] = Path('/tmp/outputs')
-    app.config['HISTORY_FILE'] = Path('/tmp/history.json')
-else:
-    # Local development or traditional hosting
-    app.config['UPLOAD_FOLDER'] = Path('static/outputs')
-    app.config['HISTORY_FILE'] = Path('data/history.json')
-
+app.config['UPLOAD_FOLDER'] = Path('static/outputs')
+app.config['HISTORY_FILE'] = Path('data/history.json')
 app.config['UPLOAD_FOLDER'].mkdir(parents=True, exist_ok=True)
 app.config['HISTORY_FILE'].parent.mkdir(parents=True, exist_ok=True)
 
@@ -282,13 +273,9 @@ if __name__ == '__main__':
     
     # Get port from environment variable or use default
     port = int(os.getenv('PORT', 8080))
-    # Use 0.0.0.0 for containerized deployments, 127.0.0.1 for local development
-    host = os.getenv('HOST', '0.0.0.0' if os.getenv('RAILWAY_ENVIRONMENT') or os.getenv('DYNO') or os.getenv('FLY_APP_NAME') else '127.0.0.1')
-    # Disable debug mode in production
-    debug_mode = os.getenv('FLASK_DEBUG', 'False').lower() == 'true'
     
     print("🚀 Starting TikZ Image Generator Web App...")
-    print(f"📝 Server running on {host}:{port}")
+    print(f"📝 Open http://localhost:{port} in your browser")
     print(f"🔍 Health check: http://localhost:{port}/api/health")
     
-    app.run(debug=debug_mode, host=host, port=port)
+    app.run(debug=True, host='127.0.0.1', port=port)

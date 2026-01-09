@@ -30,11 +30,11 @@ Examples:
   # Basic usage with OpenAI
   python -m cli "A red circle with a blue square inside" output.png
 
-  # Use Anthropic provider
-  python -m cli "A flowchart" output.png --provider anthropic
+  # Use Gemini provider
+  python -m cli "A flowchart" output.png --provider gemini
 
-  # Use local Ollama
-  python -m cli "A graph" output.png --provider local --model llama2
+  # Use specific model
+  python -m cli "A graph" output.png --provider openai --model gpt-5.2
 
   # High resolution output
   python -m cli "A diagram" output.png --dpi 600
@@ -59,7 +59,7 @@ Examples:
     parser.add_argument(
         "--provider",
         type=str,
-        choices=["openai", "anthropic", "local"],
+        choices=["openai", "gemini"],
         default="openai",
         help="LLM provider to use (default: openai)"
     )
@@ -67,7 +67,7 @@ Examples:
     parser.add_argument(
         "--model",
         type=str,
-        help="Model name (provider-specific, e.g., 'gpt-4', 'claude-3-opus-20240229', 'llama2')"
+        help="Model name (provider-specific, e.g., 'gpt-5.2', 'gpt-5', 'gemini-3-flash-preview')"
     )
     
     parser.add_argument(
@@ -112,13 +112,6 @@ Examples:
         help="Maximum number of retries on failure (default: 1)"
     )
     
-    parser.add_argument(
-        "--ollama-url",
-        type=str,
-        default="http://localhost:11434",
-        help="Ollama API URL (for local provider, default: http://localhost:11434)"
-    )
-    
     args = parser.parse_args()
     
     # Set logging level
@@ -136,9 +129,6 @@ Examples:
         
         if args.model:
             provider_kwargs["model"] = args.model
-        
-        if args.provider == "local":
-            provider_kwargs["base_url"] = args.ollama_url
         
         # Initialize generator
         if args.verbose:

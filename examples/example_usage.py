@@ -195,7 +195,7 @@ def example_6_custom_provider():
         # Custom provider with specific model and temperature
         generator = TikZImageGenerator(
             provider_name="openai",
-            model="gpt-3.5-turbo",  # Use faster/cheaper model
+            model="gpt-5.2",  # Use latest model
             temperature=0.2  # Lower temperature for more consistent output
         )
         
@@ -203,7 +203,7 @@ def example_6_custom_provider():
         output_path = output_dir / "example6_custom_provider.png"
         
         print(f"Description: {description}")
-        print(f"Using model: gpt-3.5-turbo, temperature: 0.2")
+        print(f"Using model: gpt-5.2, temperature: 0.2")
         print(f"Generating image...")
         
         png_path, tikz_code = generator.generate_image(
@@ -230,15 +230,18 @@ def main():
     print("TikZ Image Generator - Example Usage")
     print("="*60)
     print("\nNote: Make sure you have:")
-    print("  1. Set OPENAI_API_KEY environment variable")
+    print("  1. Set OPENAI_API_KEY or GOOGLE_API_KEY environment variable")
     print("  2. Installed LaTeX (pdflatex)")
     print("  3. Installed ImageMagick or pdftoppm")
     print("\nRunning examples...")
     
-    # Check for API key
-    if not os.getenv("OPENAI_API_KEY"):
-        print("\n⚠️  Warning: OPENAI_API_KEY not set. Examples may fail.")
-        print("Set it with: export OPENAI_API_KEY='your-key-here'\n")
+    # Check for API keys
+    has_openai = bool(os.getenv("OPENAI_API_KEY"))
+    has_gemini = bool(os.getenv("GOOGLE_API_KEY"))
+    
+    if not has_openai and not has_gemini:
+        print("\n⚠️  Warning: No API keys found. Examples may fail.")
+        print("Set OPENAI_API_KEY or GOOGLE_API_KEY environment variable\n")
     
     # Run examples
     example_1_simple_shapes()
