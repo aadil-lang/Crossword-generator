@@ -1,0 +1,16 @@
+venv/
+__pycache__/
+*.pyc
+.env
+*.log
+.DS_Store
+.git/
+.gitignore
+*.md
+docs/
+tests/
+examples/
+test_positioning.py
+data/*.json
+static/outputs/*
+
