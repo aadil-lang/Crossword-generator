@@ -38,31 +38,61 @@ def create_latex_document(tikz_code: str, standalone: bool = True, border: str =
     """
     if standalone:
         # Use varwidth and multi to handle different aspect ratios better
+        # Apply automated styling
+        from tikz_generator.llm_providers import DEFAULT_STYLING
+        
+        font_packages = ""
+        font_setup = ""
+        
+        if DEFAULT_STYLING["font_family"] == "sans_serif":
+            font_packages = "\\usepackage{helvet}\n"
+            font_setup = "\\renewcommand{\\familydefault}{\\sfdefault}\n"
+        elif DEFAULT_STYLING["font_family"] == "serif":
+            font_packages = "\\usepackage{times}\n"
+            font_setup = "\\renewcommand{\\familydefault}{\\rmdefault}\n"
+        elif DEFAULT_STYLING["font_family"] == "monospace":
+            font_packages = "\\usepackage{courier}\n"
+            font_setup = "\\renewcommand{\\familydefault}{\\ttdefault}\n"
+        
         latex_template = f"""\\documentclass[border={border},varwidth=100cm,multi]{{standalone}}
 \\usepackage[T1]{{fontenc}}  % Add proper font encoding
 \\usepackage{{textcomp}}  % Add text symbol support (safer than lmodern)
 \\usepackage{{tikz}}
 \\usepackage{{pgfplots}}
 \\usepackage{{amsmath}}  % Add amsmath for better font handling
-\\pgfplotsset{{compat=1.18}}
+{font_packages}\\pgfplotsset{{compat=1.18}}
 \\usetikzlibrary{{shapes, arrows, positioning, decorations.pathmorphing, decorations.markings, calc, fit}}
-
-\\begin{{document}}
+{font_setup}\\begin{{document}}
 \\begin{{tikzpicture}}[scale=1]
 {tikz_code}
 \\end{{tikzpicture}}
 \\end{{document}}"""
     else:
+        # Apply automated styling
+        from tikz_generator.llm_providers import DEFAULT_STYLING
+        
+        font_packages = ""
+        font_setup = ""
+        
+        if DEFAULT_STYLING["font_family"] == "sans_serif":
+            font_packages = "\\usepackage{helvet}\n"
+            font_setup = "\\renewcommand{\\familydefault}{\\sfdefault}\n"
+        elif DEFAULT_STYLING["font_family"] == "serif":
+            font_packages = "\\usepackage{times}\n"
+            font_setup = "\\renewcommand{\\familydefault}{\\rmdefault}\n"
+        elif DEFAULT_STYLING["font_family"] == "monospace":
+            font_packages = "\\usepackage{courier}\n"
+            font_setup = "\\renewcommand{\\familydefault}{\\ttdefault}\n"
+        
         latex_template = f"""\\documentclass{{article}}
 \\usepackage[T1]{{fontenc}}  % Add proper font encoding
 \\usepackage{{textcomp}}  % Add text symbol support (safer than lmodern)
 \\usepackage{{tikz}}
 \\usepackage{{pgfplots}}
 \\usepackage{{amsmath}}  % Add amsmath for better font handling
-\\pgfplotsset{{compat=1.18}}
+{font_packages}\\pgfplotsset{{compat=1.18}}
 \\usetikzlibrary{{shapes, arrows, positioning, decorations.pathmorphing, decorations.markings, calc}}
-
-\\begin{{document}}
+{font_setup}\\begin{{document}}
 \\begin{{tikzpicture}}
 {tikz_code}
 \\end{{tikzpicture}}

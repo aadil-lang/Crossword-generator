@@ -85,13 +85,16 @@ def trim_whitespace_pil(image_path: Path, threshold: int = 240) -> Path:
         bbox = content_mask.getbbox()
         
         if bbox:
-            # Add padding to bbox to ensure we don't cut off content
-            # Add 5 pixels padding on each side
-            padding = 5
-            left = max(0, bbox[0] - padding)
-            top = max(0, bbox[1] - padding)
-            right = min(original_size[0], bbox[2] + padding)
-            bottom = min(original_size[1], bbox[3] + padding)
+            # Add aesthetic padding to bbox with more padding at the top for better visual balance
+            # Top padding is larger to ensure content doesn't appear too close to the top edge
+            padding_left = 20
+            padding_top = 40  # More padding at top for aesthetic spacing
+            padding_right = 20
+            padding_bottom = 20
+            left = max(0, bbox[0] - padding_left)
+            top = max(0, bbox[1] - padding_top)  # More space at top
+            right = min(original_size[0], bbox[2] + padding_right)
+            bottom = min(original_size[1], bbox[3] + padding_bottom)
             padded_bbox = (left, top, right, bottom)
             
             # Crop to padded bounding box
@@ -117,12 +120,15 @@ def trim_whitespace_pil(image_path: Path, threshold: int = 240) -> Path:
                 content_mask = Image.eval(gray, is_content_aggressive)
                 bbox = content_mask.getbbox()
                 if bbox:
-                    # Add padding to bbox to ensure we don't cut off content
-                    padding = 5
-                    left = max(0, bbox[0] - padding)
-                    top = max(0, bbox[1] - padding)
-                    right = min(original_size[0], bbox[2] + padding)
-                    bottom = min(original_size[1], bbox[3] + padding)
+                    # Add padding to bbox with more top padding for consistency
+                    padding_left = 20
+                    padding_top = 40  # More padding at top
+                    padding_right = 20
+                    padding_bottom = 20
+                    left = max(0, bbox[0] - padding_left)
+                    top = max(0, bbox[1] - padding_top)
+                    right = min(original_size[0], bbox[2] + padding_right)
+                    bottom = min(original_size[1], bbox[3] + padding_bottom)
                     padded_bbox = (left, top, right, bottom)
                     img = img.crop(padded_bbox)
                     logger.info(f"Trimmed image with aggressive threshold: {original_size} -> {img.size}")

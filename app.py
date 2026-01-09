@@ -88,29 +88,14 @@ def generate_image():
         if not description:
             return jsonify({'error': 'Description cannot be empty'}), 400
         
-        provider = data.get('provider', 'openai')
-        model = data.get('model', None)
+        provider_name = data.get('provider', 'openai')
+        model = data.get('model', 'gpt-5.2')
         # DPI is optional - if not provided, will be auto-calculated
         dpi = data.get('dpi')
         if dpi is not None:
             dpi = int(dpi)
         quality = int(data.get('quality', 100))
         temperature = float(data.get('temperature', 0.3))
-        
-        # Prepare provider kwargs
-        # API keys are read from environment variables only (security)
-        provider_kwargs = {
-            'temperature': temperature
-        }
-        
-        if model:
-            provider_kwargs['model'] = model
-        
-        # API keys are handled via environment variables, not from request
-        # This is more secure - keys never leave the server
-        
-        if provider == 'local':
-            provider_kwargs['base_url'] = data.get('ollama_url', 'http://localhost:11434')
         
         # Generate unique filename
         import hashlib
@@ -121,8 +106,9 @@ def generate_image():
         
         # Generate image
         generator = TikZImageGenerator(
-            provider_name=provider,
-            **provider_kwargs
+            provider_name=provider_name,
+            model=model,
+            temperature=temperature
         )
         
         try:
@@ -151,8 +137,8 @@ def generate_image():
             history_entry = {
                 'id': filename_hash,
                 'description': description,
-                'provider': provider,
-                'model': model or 'default',
+                'provider': provider_name,
+                'model': model or 'gpt-5.2',
                 'dpi': dpi,
                 'image_url': f'/api/images/{output_filename}',
                 'tikz_code': tikz_code,
@@ -265,7 +251,7 @@ def health_check():
     # Check API keys
     api_keys = {
         'openai': bool(os.getenv('OPENAI_API_KEY')),
-        'anthropic': bool(os.getenv('ANTHROPIC_API_KEY'))
+        'gemini': bool(os.getenv('GOOGLE_API_KEY'))
     }
     
     return jsonify({
@@ -275,43 +261,21 @@ def health_check():
     })
 
 
-@app.route('/api/providers', methods=['GET'])
-def get_providers():
-    """Get available LLM providers and their default models."""
-    providers = {
-        'openai': {
-            'name': 'OpenAI',
-            'default_model': 'gpt-5.2',
-            'models': ['gpt-4', 'gpt-4-turbo', 'gpt-3.5-turbo', 'gpt-5.2'],
-            'requires_api_key': True
-        },
-        'anthropic': {
-            'name': 'Anthropic Claude',
-            'default_model': 'claude-3-opus-20240229',
-            'models': ['claude-3-opus-20240229', 'claude-3-sonnet-20240229', 'claude-3-haiku-20240307'],
-            'requires_api_key': True
-        },
-        'local': {
-            'name': 'Local (Ollama)',
-            'default_model': 'llama2',
-            'models': ['llama2', 'mistral', 'codellama'],
-            'requires_api_key': False
-        }
-    }
-    return jsonify({'success': True, 'data': providers})
-
-
 if __name__ == '__main__':
     # Check for API keys
     has_openai = bool(os.getenv('OPENAI_API_KEY'))
-    has_anthropic = bool(os.getenv('ANTHROPIC_API_KEY'))
+    has_gemini = bool(os.getenv('GOOGLE_API_KEY'))
     
-    if not has_openai and not has_anthropic:
-        print("⚠️  Warning: No API keys found. Set OPENAI_API_KEY or ANTHROPIC_API_KEY environment variables.")
-        print("   You can still use the local provider if Ollama is running.")
+    if not has_openai and not has_gemini:
+        print("⚠️  Warning: No API key found. Set OPENAI_API_KEY or GOOGLE_API_KEY environment variable.")
+        print("   OpenAI: https://platform.openai.com/api-keys")
+        print("   Gemini: https://makersuite.google.com/app/apikey")
+    
+    # Get port from environment variable or use default
+    port = int(os.getenv('PORT', 8080))
     
     print("🚀 Starting TikZ Image Generator Web App...")
-    print("📝 Open http://localhost:8080 in your browser")
-    print("🔍 Health check: http://localhost:8080/api/health")
+    print(f"📝 Open http://localhost:{port} in your browser")
+    print(f"🔍 Health check: http://localhost:{port}/api/health")
     
-    app.run(debug=True, host='127.0.0.1', port=8080)
+    app.run(debug=True, host='127.0.0.1', port=port)

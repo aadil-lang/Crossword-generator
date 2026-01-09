@@ -4,6 +4,9 @@
 # OpenAI provider (recommended)
 openai>=1.0.0
 
+# Google Gemini provider
+google-generativeai>=0.3.0
+
 # Anthropic provider (alternative)
 # anthropic>=0.18.0
 

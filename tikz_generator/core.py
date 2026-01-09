@@ -3,16 +3,16 @@
 import logging
 import tempfile
 from pathlib import Path
-from typing import Optional, Tuple
+from typing import Optional, Tuple, Union
 
-from tikz_generator.llm_providers import LLMProvider, get_provider
+from tikz_generator.llm_providers import OpenAIProvider, GeminiProvider
 from tikz_generator.latex_compiler import (
     create_latex_document, 
     compile_to_pdf, 
     get_pdf_dimensions, 
     calculate_optimal_dpi
 )
-from tikz_generator.image_converter import convert_pdf_to_png
+from tikz_generator.image_converter import convert_pdf_to_png, trim_whitespace_pil
 from tikz_generator.exceptions import TikZGeneratorError
 
 logger = logging.getLogger(__name__)
@@ -23,20 +23,27 @@ class TikZImageGenerator:
     
     def __init__(
         self,
-        provider: Optional[LLMProvider] = None,
+        provider: Optional[Union[OpenAIProvider, GeminiProvider]] = None,
         provider_name: str = "openai",
+        model: str = "gpt-5.2",
+        temperature: float = 0.3,
         **provider_kwargs
     ):
         """
         Initialize TikZ Image Generator.
         
         Args:
-            provider: LLM provider instance (if None, will create one)
-            provider_name: Name of provider to use if provider is None (default: "openai")
+            provider: Provider instance (if None, will create one)
+            provider_name: Name of provider ('openai' or 'gemini', default: 'openai')
+            model: Model name (provider-specific, default: "gpt-5.2")
+            temperature: Sampling temperature (default: 0.3)
             **provider_kwargs: Additional arguments for provider initialization
         """
         if provider is None:
-            self.provider = get_provider(provider_name, **provider_kwargs)
+            if provider_name.lower() == "gemini":
+                self.provider = GeminiProvider(model=model, temperature=temperature, **provider_kwargs)
+            else:
+                self.provider = OpenAIProvider(model=model, temperature=temperature, **provider_kwargs)
         else:
             self.provider = provider
         
@@ -60,6 +67,13 @@ class TikZImageGenerator:
         # Remove markdown code blocks if present
         code = re.sub(r'```[\w]*\n?', '', code)
         code = re.sub(r'```', '', code)
+        
+        # Remove existing \begin{tikzpicture}...\end{tikzpicture} wrappers if present
+        # The create_latex_document function will add its own wrapper
+        # This prevents nested tikzpicture environments which cause stack overflow
+        # Strip \begin{tikzpicture}...\end{tikzpicture} if present
+        code = re.sub(r'\\begin\{tikzpicture\}[^\]]*\]?\s*', '', code, flags=re.MULTILINE)
+        code = re.sub(r'\\end\{tikzpicture\}\s*', '', code, flags=re.MULTILINE)
         
         # Fix potential font command issues - replace problematic font commands with safer alternatives
         # \textbf{...} can cause stack overflow in TikZ nodes, use {\bfseries ...} instead
@@ -340,6 +354,17 @@ class TikZImageGenerator:
                 if verbose:
                     logger.info(f"Step 4: Converting to PNG (DPI: {final_dpi})...")
                 png_path = self.convert_to_png(pdf_path, output_path, dpi=final_dpi, quality=quality)
+                
+                # Step 4.25: Automatically detect and trim whitespace around content
+                # This detects where the image content is located and crops to it with aesthetic padding
+                if png_path.exists():
+                    try:
+                        logger.debug("Automatically detecting content bounds and trimming whitespace...")
+                        trim_whitespace_pil(png_path, threshold=240)
+                        logger.info("Whitespace trimmed - content bounds detected and cropped")
+                    except Exception as e:
+                        # PIL may not be available, or trimming failed - not critical, continue
+                        logger.warning(f"Could not auto-trim whitespace (continuing without trim): {e}")
                 
                 # Step 4.5: Check if image fits in preview and adjust if needed
                 if png_path.exists():

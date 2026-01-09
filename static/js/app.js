@@ -5,7 +5,6 @@ const API_BASE = '';
 // State
 let currentView = 'generate';
 let history = [];
-let providers = {};
 
 // Zoom state
 let currentZoom = 1;
@@ -37,7 +36,6 @@ async function initializeApp() {
     setupEventListeners();
     setupImageZoom();
     await checkHealth();
-    await loadProviders();
     await loadHistory();
     updateCharCount();
 }
@@ -62,6 +60,25 @@ function setupEventListeners() {
     temperatureInput.addEventListener('input', (e) => {
         temperatureValue.textContent = e.target.value;
     });
+    
+    // Provider selection - update model options dynamically
+    const providerSelect = document.getElementById('provider');
+    const modelSelect = document.getElementById('model');
+    if (providerSelect && modelSelect) {
+        providerSelect.addEventListener('change', function() {
+            const provider = this.value;
+            if (provider === 'gemini') {
+                modelSelect.innerHTML = `
+                    <option value="gemini-3-flash-preview" selected>Gemini 3 Flash Preview (Recommended)</option>
+                `;
+            } else {
+                modelSelect.innerHTML = `
+                    <option value="gpt-5.2" selected>GPT-5.2 (Recommended)</option>
+                    <option value="gpt-5">GPT-5</option>
+                `;
+            }
+        });
+    }
 
     // Result actions
     document.getElementById('downloadBtn')?.addEventListener('click', downloadImage);
@@ -104,7 +121,7 @@ async function handleGenerate(e) {
     const formData = new FormData(generateForm);
     const data = {
         description: formData.get('description'),
-        provider: formData.get('provider'),
+        provider: formData.get('provider') || 'openai',
         temperature: parseFloat(formData.get('temperature')),
     };
     
@@ -233,7 +250,6 @@ function displayResult(data) {
     
     // Display full LaTeX document if available, otherwise fall back to TikZ code
     document.getElementById('tikzCode').textContent = data.latex_document || data.tikz_code;
-    document.getElementById('resultProvider').textContent = data.provider;
     document.getElementById('resultModel').textContent = data.model;
     document.getElementById('resultDpi').textContent = data.dpi || 'Auto';
     document.getElementById('resultTime').textContent = `${data.generation_time}s`;
@@ -310,7 +326,6 @@ function displayHistory(items) {
             <img src="${API_BASE}${item.image_url}" alt="${item.description}" loading="lazy">
             <div class="history-item-description">${escapeHtml(item.description)}</div>
             <div class="history-item-meta">
-                <span>${item.provider}</span>
                 <span>${formatTime(item.timestamp)}</span>
             </div>
         </div>
@@ -342,8 +357,6 @@ async function checkHealth() {
         // Update API keys
         document.getElementById('apiOpenai').textContent = data.api_keys.openai ? 'Set ✓' : 'Not set';
         document.getElementById('apiOpenai').classList.toggle('set', data.api_keys.openai);
-        document.getElementById('apiAnthropic').textContent = data.api_keys.anthropic ? 'Set ✓' : 'Not set';
-        document.getElementById('apiAnthropic').classList.toggle('set', data.api_keys.anthropic);
         
         // Update status indicator
         const statusDot = document.querySelector('.status-dot');
@@ -366,19 +379,6 @@ function updateStatus(elementId, isAvailable) {
     }
 }
 
-async function loadProviders() {
-    try {
-        const response = await fetch(`${API_BASE}/api/providers`);
-        const result = await response.json();
-        
-        if (result.success) {
-            providers = result.data;
-            // Could populate model dropdowns here
-        }
-    } catch (error) {
-        console.error('Failed to load providers:', error);
-    }
-}
 
 function showToast(message, type = 'success') {
     const container = document.getElementById('toastContainer');

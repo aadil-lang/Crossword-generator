@@ -322,10 +322,31 @@ tikz-image-generator/
 │   └── __main__.py          # CLI entry point
 ├── examples/
 │   └── example_usage.py     # Usage examples
+├── docs/
+│   └── PROMPT_DOCUMENTATION.md  # Comprehensive prompt system documentation
 ├── requirements.txt
 ├── setup.py
 └── README.md
 ```
+
+## Documentation
+
+### Prompt System Documentation
+
+For detailed information about the LLM prompt system, including:
+- System prompt structure and rules
+- User prompt template
+- Diagram-specific rules (bar charts, Venn diagrams, etc.)
+- Label and annotation handling
+- Best practices for prompt maintenance
+
+See: **[docs/PROMPT_DOCUMENTATION.md](docs/PROMPT_DOCUMENTATION.md)**
+
+This documentation is essential for:
+- Understanding how the system generates TikZ code
+- Troubleshooting generation issues
+- Modifying or extending the prompt system
+- Contributing improvements to the prompt rules
 
 ## Contributing
 
@@ -340,5 +361,6 @@ MIT License
 - Built with [TikZ](https://github.com/pgf-tikz/pgf) for diagram generation
 - Supports multiple LLM providers for flexibility
 - Inspired by the need for programmatic diagram generation
+
 
 

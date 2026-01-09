@@ -399,16 +399,14 @@ body {
 }
 
 .image-actions {
-    position: absolute;
-    top: 30px;
-    right: 30px;
     display: flex;
     gap: 8px;
-    z-index: 10;
+    justify-content: center;
     background: rgba(255, 255, 255, 0.9);
-    padding: 8px;
+    padding: 12px;
     border-radius: 8px;
     box-shadow: 0 2px 8px var(--shadow);
+    margin-top: 16px;
 }
 
 .code-section {

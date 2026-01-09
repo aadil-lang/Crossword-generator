@@ -5,3 +5,9 @@ __pycache__/
 .DS_Store
 static/outputs/*
 data/*.json
+
+# Virtual environment
+venv/
+env/
+ENV/
+.venv/
