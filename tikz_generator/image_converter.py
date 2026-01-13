@@ -85,12 +85,12 @@ def trim_whitespace_pil(image_path: Path, threshold: int = 240) -> Path:
         bbox = content_mask.getbbox()
         
         if bbox:
-            # Add aesthetic padding to bbox with more padding at the top for better visual balance
-            # Top padding is larger to ensure content doesn't appear too close to the top edge
-            padding_left = 20
-            padding_top = 40  # More padding at top for aesthetic spacing
-            padding_right = 20
-            padding_bottom = 20
+            # Add equal aesthetic padding on all sides for consistent white space
+            padding = 20  # Equal padding on all sides (top, bottom, left, right)
+            padding_left = padding
+            padding_top = padding
+            padding_right = padding
+            padding_bottom = padding
             left = max(0, bbox[0] - padding_left)
             top = max(0, bbox[1] - padding_top)  # More space at top
             right = min(original_size[0], bbox[2] + padding_right)
@@ -120,11 +120,12 @@ def trim_whitespace_pil(image_path: Path, threshold: int = 240) -> Path:
                 content_mask = Image.eval(gray, is_content_aggressive)
                 bbox = content_mask.getbbox()
                 if bbox:
-                    # Add padding to bbox with more top padding for consistency
-                    padding_left = 20
-                    padding_top = 40  # More padding at top
-                    padding_right = 20
-                    padding_bottom = 20
+                    # Add equal padding to bbox on all sides for consistency
+                    padding = 20  # Equal padding on all sides (top, bottom, left, right)
+                    padding_left = padding
+                    padding_top = padding
+                    padding_right = padding
+                    padding_bottom = padding
                     left = max(0, bbox[0] - padding_left)
                     top = max(0, bbox[1] - padding_top)
                     right = min(original_size[0], bbox[2] + padding_right)

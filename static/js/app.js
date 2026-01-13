@@ -69,7 +69,7 @@ function setupEventListeners() {
             const provider = this.value;
             if (provider === 'gemini') {
                 modelSelect.innerHTML = `
-                    <option value="gemini-3-flash-preview" selected>Gemini 3 Flash Preview (Recommended)</option>
+                    <option value="gemini-3-flash-preview" selected>Gemini 3 Flash Preview</option>
                 `;
             } else {
                 modelSelect.innerHTML = `
@@ -119,9 +119,10 @@ async function handleGenerate(e) {
     e.preventDefault();
     
     const formData = new FormData(generateForm);
+    const provider = formData.get('provider') || 'openai';
     const data = {
         description: formData.get('description'),
-        provider: formData.get('provider') || 'openai',
+        provider: provider,
         temperature: parseFloat(formData.get('temperature')),
     };
     
@@ -131,8 +132,13 @@ async function handleGenerate(e) {
         data.dpi = parseInt(dpiValue);
     }
     
-    if (formData.get('model')) {
-        data.model = formData.get('model');
+    // Always include model - use form value or default based on provider
+    const modelValue = formData.get('model');
+    if (modelValue && modelValue.trim() !== '') {
+        data.model = modelValue;
+    } else {
+        // Default model based on provider
+        data.model = provider === 'gemini' ? 'gemini-3-flash-preview' : 'gpt-5.2';
     }
     
     // API keys are handled server-side via environment variables (security)

@@ -89,13 +89,20 @@ def generate_image():
             return jsonify({'error': 'Description cannot be empty'}), 400
         
         provider_name = data.get('provider', 'openai')
-        model = data.get('model', 'gpt-5.2')
+        # Default model based on provider if not specified
+        if not data.get('model'):
+            if provider_name.lower() == 'gemini':
+                model = 'gemini-3-flash-preview'
+            else:
+                model = 'gpt-5.2'
+        else:
+            model = data.get('model')
         # DPI is optional - if not provided, will be auto-calculated
         dpi = data.get('dpi')
         if dpi is not None:
             dpi = int(dpi)
         quality = int(data.get('quality', 100))
-        temperature = float(data.get('temperature', 0.3))
+        temperature = float(data.get('temperature', 1.0))
         
         # Generate unique filename
         import hashlib
@@ -104,12 +111,42 @@ def generate_image():
         output_filename = f"generated_{filename_hash}.png"
         output_path = app.config['UPLOAD_FOLDER'] / output_filename
         
+        # #region agent log
+        import sys
+        with open('/Users/eventlaptop/tikz-image-generator/.cursor/debug.log', 'a') as f:
+            f.write(json.dumps({
+                "sessionId": "debug-session",
+                "runId": "run1",
+                "hypothesisId": "A",
+                "location": "app.py:108",
+                "message": "Before TikZImageGenerator creation",
+                "data": {
+                    "provider_name": provider_name,
+                    "model": model,
+                    "python_executable": sys.executable,
+                    "has_venv_in_path": any('venv' in p for p in sys.path)
+                },
+                "timestamp": int(time.time() * 1000)
+            }) + '\n')
+        # #endregion
         # Generate image
         generator = TikZImageGenerator(
             provider_name=provider_name,
             model=model,
             temperature=temperature
         )
+        # #region agent log
+        with open('/Users/eventlaptop/tikz-image-generator/.cursor/debug.log', 'a') as f:
+            f.write(json.dumps({
+                "sessionId": "debug-session",
+                "runId": "run1",
+                "hypothesisId": "A",
+                "location": "app.py:115",
+                "message": "After TikZImageGenerator creation",
+                "data": {"provider_type": type(generator.provider).__name__},
+                "timestamp": int(time.time() * 1000)
+            }) + '\n')
+        # #endregion
         
         try:
             start_time = datetime.now()
@@ -278,4 +315,7 @@ if __name__ == '__main__':
     print(f"📝 Open http://localhost:{port} in your browser")
     print(f"🔍 Health check: http://localhost:{port}/api/health")
     
-    app.run(debug=True, host='127.0.0.1', port=port)
+    # Disable reloader in debug mode to avoid issues with virtual environment
+    # The reloader can cause import issues with packages in venv
+    # Force reloader to False to ensure venv is always used
+    app.run(debug=True, host='127.0.0.1', port=port, use_reloader=False)

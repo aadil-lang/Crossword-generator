@@ -54,7 +54,8 @@ def create_latex_document(tikz_code: str, standalone: bool = True, border: str =
             font_packages = "\\usepackage{courier}\n"
             font_setup = "\\renewcommand{\\familydefault}{\\ttdefault}\n"
         
-        latex_template = f"""\\documentclass[border={border},varwidth=100cm,multi]{{standalone}}
+        latex_template = f"""\\RequirePackage[HTML]{{xcolor}}  % Require xcolor with HTML option before document class
+\\documentclass[border={border},varwidth=100cm,multi]{{standalone}}
 \\usepackage[T1]{{fontenc}}  % Add proper font encoding
 \\usepackage{{textcomp}}  % Add text symbol support (safer than lmodern)
 \\usepackage{{tikz}}
@@ -63,6 +64,7 @@ def create_latex_document(tikz_code: str, standalone: bool = True, border: str =
 {font_packages}\\pgfplotsset{{compat=1.18}}
 \\usetikzlibrary{{shapes, arrows, positioning, decorations.pathmorphing, decorations.markings, calc, fit}}
 {font_setup}\\begin{{document}}
+\\centering
 \\begin{{tikzpicture}}[scale=1]
 {tikz_code}
 \\end{{tikzpicture}}
@@ -84,7 +86,8 @@ def create_latex_document(tikz_code: str, standalone: bool = True, border: str =
             font_packages = "\\usepackage{courier}\n"
             font_setup = "\\renewcommand{\\familydefault}{\\ttdefault}\n"
         
-        latex_template = f"""\\documentclass{{article}}
+        latex_template = f"""\\RequirePackage[HTML]{{xcolor}}  % Require xcolor with HTML option before document class
+\\documentclass{{article}}
 \\usepackage[T1]{{fontenc}}  % Add proper font encoding
 \\usepackage{{textcomp}}  % Add text symbol support (safer than lmodern)
 \\usepackage{{tikz}}
@@ -93,6 +96,7 @@ def create_latex_document(tikz_code: str, standalone: bool = True, border: str =
 {font_packages}\\pgfplotsset{{compat=1.18}}
 \\usetikzlibrary{{shapes, arrows, positioning, decorations.pathmorphing, decorations.markings, calc}}
 {font_setup}\\begin{{document}}
+\\centering
 \\begin{{tikzpicture}}
 {tikz_code}
 \\end{{tikzpicture}}
