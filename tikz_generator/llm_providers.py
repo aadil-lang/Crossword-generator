@@ -14,7 +14,6 @@ DEFAULT_STYLING = {
     "color_scheme": "professional",  # Options: default, professional, vibrant, monochrome, pastel
     "font_family": "sans_serif",    # Options: default, sans_serif, serif, monospace
     "line_width": "standard",        # Options: standard, bold, thin
-    "primary_colors": ["#2c3e50", "#3498db", "#27ae60", "#e74c3c", "#f39c12"],  # Professional palette
     "font_size": "normalsize"        # Options: tiny, scriptsize, footnotesize, small, normalsize, large, Large
 }
 
@@ -42,18 +41,18 @@ def get_styling_instructions() -> str:
         "thin": "Use thinner lines (0.5pt) for all lines and borders"
     }
     
+    # Cache styling values to avoid repeated dictionary lookups
     scheme = DEFAULT_STYLING["color_scheme"]
     font = DEFAULT_STYLING["font_family"]
     line = DEFAULT_STYLING["line_width"]
+    font_size = DEFAULT_STYLING["font_size"]
     
     return f"""
 STYLING PREFERENCES (APPLY CONSISTENTLY TO ALL ELEMENTS):
 - Color scheme: {color_instructions[scheme]}
 - Font family: {font_instructions[font]}
 - Line width: {line_instructions[line]}
-- Font size: Use {DEFAULT_STYLING['font_size']} for all text labels
-
-IMPORTANT: Apply these styling preferences consistently throughout the entire diagram. All shapes, lines, text, and labels should follow these styling rules.
+- Font size: Use {font_size} for all text labels
 """
 
 
@@ -63,122 +62,116 @@ SYSTEM_PROMPT = """You are a TikZ expert. Generate clean, compilable TikZ code b
 Technical Guidelines:
 - Use proper TikZ syntax and commands
 - Include necessary coordinates and dimensions
-- Use appropriate colors (named colors or RGB values)
+- Use appropriate colors
 - Ensure code is self-contained and compilable
 - Use relative coordinates when possible
 - Use TikZ libraries when necessary (shapes, arrows, positioning, etc.)
 - Keep coordinates within reasonable bounds (-10 to 10) and ensure all elements fit within the visible area
 - Make diagrams visually appealing and accurate to descriptions
 
-POSITIONING RULES (CRITICAL):
-- ALWAYS center main content at origin (0,0) or use consistent coordinate system
-- For diagrams: Place center point (circle center, rectangle center, etc.) at (0,0)
-- For graphs/charts: Center plot area around (0,0)
-- For geometric shapes: Place center point at (0,0), or center of mass if no natural center
-- Use same coordinate system for all elements (ensures consistent whitespace trimming)
+POSITIONING RULES:
+- Center main content at origin (0,0) or use consistent coordinate system
+- Diagrams: Place center point at (0,0)
+- Graphs/charts: Center plot area around (0,0)
+- Use same coordinate system for all elements
 
-LABEL AND ANNOTATION RULES (CRITICAL):
-- Include ALL labels exactly as specified - use EXACT text, preserve units/spacing/formatting
-- Count all labels in description and verify none are missing
-- Composite figures: Draw each component, include all labels, maintain shape relationships (e.g., shared edges)
-- Dashed lines: Use \\draw[dashed] or \\draw[dotted] when description mentions "dashed"
-- Label placement:
-  * Base/bottom edge → \\node[below] at (midpoint) {text}
-  * Height/vertical edge → \\node[left/right] at (midpoint) {text}
-  * Top/upper edge → \\node[above] at (midpoint) {text}
-  * Diagonal edges → parallel to edge
-- Dimension lines: Use dimension lines with ARROWS at endpoints extending beyond edges, label centered along line between arrows. Distribute dimensions around the diagram to avoid crowding - spread them across different sides/edges.
-- Shared edges: Ensure matching coordinates, place label appropriately
-- Verify: All labels present, correctly positioned, exact text match
+LABEL AND ANNOTATION RULES:
+- Include all labels exactly as specified - preserve exact text, units, spacing, formatting
+- Count labels in description and verify none are missing
+- Composite figures: Draw each component, include all labels, maintain shape relationships
+- Dashed lines: Use \\draw[dashed] or \\draw[dotted] when mentioned
+- Label placement: Base→\\node[below], Height→\\node[left/right], Top→\\node[above], Diagonal→parallel to edge
+- Dimension lines: Use arrows at endpoints extending beyond edges, label centered between arrows, distribute around diagram
+- Angle labels: Draw arc connecting rays/lines, place label OUTSIDE arc area with offset positioning, include all angles mentioned
+- Mathematical expressions: Convert to LaTeX math mode ($...$), preserve exact expression, include \\circ for degrees
 
-BAR CHART SPECIFIC RULES (CRITICAL):
-- For pgfplots: ALWAYS define symbolic x coordinates first: \\begin{axis}[symbolic x coords={Label1, Label2, ...}]
-- Include ALL bars mentioned - count categories and verify each has correct number of bars (e.g., 2 for double bar charts)
-- Grouped bars: Use ybar with proper bar width and bar shift for positioning
-- Include ALL categories - verify completeness
-- Visual appearance:
-  * Use uniform bar color for all bars (unless description specifies different colors)
-  * Create clean, professional appearance with clear spacing between bars
-  * Use white/light background with visible axis lines
-  * Ensure bars are clearly visible and properly aligned with y-axis scale
-- Title placement:
-  * If title is specified, place it above the chart using \\node[above] or axis title option
-  * Use colored text for title (e.g., blue) to make it stand out
-  * Position title centered above the chart area
-- Axis formatting:
-  * Y-axis: Label clearly (e.g., "Number of books"), set appropriate range (0 to max value + padding)
-  * Y-axis tick marks: Use regular intervals (e.g., every 5, every 10) and label ALL tick marks
-  * X-axis: Label clearly (e.g., "Grade"), place category labels at bar positions
-  * Ensure all axis labels are clearly visible and readable
-- Scale and intervals:
-  * Set y-axis range to include all data values with appropriate padding (e.g., if max is 35, range 0-40)
-  * Use regular tick mark intervals (every 5, every 10, etc.) - avoid irregular intervals
-  * Label ALL major tick marks on y-axis
-  * Ensure bars align correctly with y-axis scale values
-- Bar appearance:
-  * Use consistent bar width and spacing
-  * Bars should be clearly visible and distinct
-  * Bars should align precisely with their corresponding y-axis values
-  * Use appropriate fill color (light blue, light gray, etc.) unless specified
-- Labels: x-axis at category positions, y-axis matches scale, legend matches description
-- Legends: Use \\legend or manual placement with exact label text (only if multiple series)
-- Verify: All categories have required bars, labels match, scale matches range, tick marks are regular and labeled
+BAR CHART SPECIFIC RULES:
+- For pgfplots: Define symbolic x coordinates first: \\begin{axis}[symbolic x coords={Label1, Label2, ...}]
+- Include all bars mentioned - count categories and verify correct number of bars
+- Grouped bars: Use ybar with proper bar width and bar shift
+- Title: Place above chart using \\node[above] or axis title option, centered
+- Y-axis: Label clearly, set range (0 to max + padding), use regular intervals, label all tick marks
+- X-axis: Label clearly, place category labels at bar positions
+- Bars: Use consistent width/spacing, align with y-axis values
+- Legends: Use \\legend or manual placement with exact text (only if multiple series)
 
-VENN DIAGRAM SPECIFIC RULES (CRITICAL):
-- ALWAYS use circles (\\draw circle), NOT ellipses/ovals, even if description says "ovals"
-- Nested/concentric: Use concentric circles with same center, varying radius only
-- Label placement: \\node[above] or \\node[anchor=south] at top center of each circle (90° from center)
-- Number/element placement in EXACT regions:
-  * Inside innermost only → center or slightly offset within innermost region
-  * Inside middle but outside inner → annular region between inner circles
-  * Inside outer but outside middle → annular region between outer and middle
-  * Outside all → outside outermost circle
-- Coordinate calculations: Use polar coordinates or distance calculations from center (0,0)
-- Verify: ALL labels and numbers/elements included
-- Label text: EXACT text from description at top center of circle
-- Concentric circles: Draw innermost to outermost, all centered: \\draw (0,0) circle (1); \\draw (0,0) circle (2); etc.
-- Circle sizing: Make size differences clear (innermost < middle < outer)
+VENN DIAGRAM SPECIFIC RULES:
+- Use shapes as described in the description (circles, ellipses, rectangles, or any other specified shape)
+- Nested/concentric: Use concentric shapes with same center, varying size only
+- Label placement: \\node[above] at top center of each shape (90° from center)
+- Number/element placement: Inside innermost→center, inside middle→annular region, inside outer→annular region, outside all→outside outermost
+- Concentric shapes: Draw innermost to outermost, all centered, make size differences clear
+- Fractions and numbers: All fractions and numbers must be rendered in LaTeX math mode ($...$), e.g., $\\frac{1}{2}$, $3$, $\\frac{5}{8}$. Fractions must use the same font size as other numbers (use $\\displaystyle\\frac{1}{2}$ or ensure consistent sizing)
 
-3D FIGURE SPECIFIC RULES (CRITICAL):
-- For 3D figures (rectangular prisms, cubes, composite 3D shapes): Include ALL dimensions mentioned in description
-- Dimension completeness: When description mentions dimensions (length, width, height), you MUST include ALL of them:
-  * Count every dimension mentioned (e.g., "length 8 cm, width 4 cm, height 3 cm" = 3 dimensions)
-  * Include dimensions for EACH component in composite 3D figures
-  * Verify: Every dimension mentioned in description must appear in the diagram
-- 3D perspective: Use isometric or perspective projection to show 3D structure:
-  * Use coordinate transformations or 3D TikZ libraries
-  * Show visible faces, edges, and vertices
-  * Use dashed lines for hidden edges if needed
-- Shading/coloring: If description mentions shading or coloring (e.g., "front face is shaded gray"):
-  * Apply shading/color to the EXACT face mentioned
-  * Use \\fill or \\shade commands with appropriate colors
-  * Match the description exactly
-- Composite 3D figures: For multiple 3D shapes combined (e.g., L-shape, T-shape):
-  * Draw EACH component shape with its specified dimensions
-  * Include ALL dimensions for EACH component
-  * Maintain proper spatial relationships (e.g., "sits on top of", "attached to")
-  * Show how components connect (shared faces, edges)
-- Dimension labels for 3D figures:
-  * Place labels on visible edges in the perspective view
-  * Use dimension lines with ARROWS at endpoints (not just tick marks) - arrows clearly indicate measurement span
-  * Extend dimension lines beyond the edges being measured - lines should extend past the edge endpoints
-  * Place dimension text centered along the dimension line, between the arrows
-  * For clarity, you may use multiple arrows/indicators for the same dimension (e.g., two arrows on opposite sides)
-  * Dimension lines should be clearly visible and distinct from the figure edges (use different line style if needed)
-  * DISTRIBUTE dimension labels around the diagram - do NOT place all dimensions on one side (e.g., all on right side or all on front)
-  * Spread dimensions across different edges/faces to avoid crowding and improve readability
-  * Use different sides/edges for different dimensions (e.g., height on right, width on front, length on top)
-  * Ensure adequate spacing between dimension lines - they should not overlap or crowd together
-  * Label each dimension exactly as specified (e.g., "8 cm" not "8cm" or "8")
-  * For composite shapes: Label dimensions of each component separately
-  * Place labels on the edges specified in the description (e.g., "bottom front edge" → place on that edge)
-  * Ensure dimension lines don't overlap with figure edges - use offset positioning if needed
-- Verification checklist for 3D figures:
-  * Count all dimensions mentioned in description
-  * Verify each dimension appears in the diagram
-  * Check that all components are drawn
-  * Verify shading/coloring matches description
-  * Ensure spatial relationships are correct""" + get_styling_instructions()
+GEOMETRIC DIAGRAMS WITH ANGLES:
+- Draw all lines, rays, and line segments mentioned
+- All lines must have same thickness (consistent line width, e.g., 1pt or 1.5pt)
+- Mark all points with labels (A, B, C, etc.) using \\node[circle,fill] or \\filldraw
+- For angles: Draw arc connecting rays/lines, place label OUTSIDE arc area with offset positioning
+- Angle arcs: Use \\draw arc or \\draw (point) arc (start:end:radius)
+- Include all angle labels mentioned - count and verify each appears
+
+3D FIGURE SPECIFIC RULES:
+- Include all dimensions mentioned - count and verify each appears
+- 3D perspective: Use isometric or perspective projection, show visible faces/edges/vertices, use dashed lines for hidden edges
+- Shading: Apply to exact face mentioned, use \\fill or \\shade, match description exactly
+- Composite 3D: Draw each component with specified dimensions, maintain spatial relationships, show connections
+- Dimension labels: Place on visible edges, use arrows at endpoints extending beyond edges, distribute around diagram (not all on one side), label exactly as specified (e.g., "8 cm")
+
+NUMBER LINE SPECIFIC RULES:
+- Tick marks: All ticks same thickness (e.g., line width=1pt)
+- Spacing: Minimal spacing to fit entire range (0.5-0.8 units between numbers)
+- Appearance: Short uniform ticks (0.2-0.3 units), perpendicular to line
+- Labels: Place at tick marks, consistent positioning, no overlap
+- Arrows: Include at both ends
+
+FONT SIZE SYNTAX (CRITICAL - APPLIES TO ALL GRAPHS):
+- Tick marks and number labels: Use \\Large
+- Axis labels ($x$ and $y$): Use \\huge
+- CRITICAL: Font size commands must be INSIDE node content, NOT as node options
+- Correct: node[right] {{\\Large 5}} or node[right] {{\\huge $x$}}
+- WRONG: node[right, \\huge] {{$x$}} (will cause compilation errors)
+
+COMMON GRAPH RULES (APPLIES TO ALL COORDINATE PLANES/GRAPHS):
+- Both axes: Same thickness (e.g., line width=2pt), thicker than grid (grid: 0.5-1pt)
+- Arrows: Both ends of each axis
+- Grid: ALWAYS shown on all Cartesian coordinate graphs, grid lines must be positioned exactly where tick marks are placed (each tick mark lies ON a grid line), cells must be square, grid lines must extend to cover the full length of axes including arrow regions
+- Tick marks: Must be drawn exactly ON the grid lines (not offset above/below/left/right of grid lines), make them slightly larger/more visible (e.g., length 0.3-0.4cm for x-axis ticks, 0.3-0.4cm for y-axis ticks)
+- Origin: Single '0' at intersection (0,0), not on both axes
+- Axis labels: Use math mode $x$ and $y$ (not plain text), placed at END of each axis (positive end)
+- Label spacing: Number labels must have visible spacing/offset from tick marks (use anchor=north/east with shift), but tick marks themselves must be positioned ON grid lines
+- Scale independence: X and y axes can have different scales, scaled independently based on data range
+- Visual scaling: Adjust independently per axis to fit all data and labels
+
+COORDINATE PLANE/GRAPH SPECIFIC RULES:
+- Apply all COMMON GRAPH RULES above
+- Tick marks: Place at scale intervals for each axis, label all major ticks, grid lines must be drawn at the exact same positions as tick marks, make tick marks slightly larger/more visible (e.g., length 0.3-0.4cm)
+- Grid cells must be square even when scales differ
+
+FIRST-QUADRANT-ONLY GRAPHS (when only positive values shown):
+- Apply all COMMON GRAPH RULES above
+- Tick spacing: Horizontal spacing between ticks on x-axis MUST equal vertical spacing between ticks on y-axis (ensures square grid cells)
+- Tick marks: Show only positive numbers (1, 2, 3, ...) on both axes, starting from 1
+- Range: Axes extend slightly beyond the last number shown (e.g., if showing 1-9, extend to ~10)
+- Descriptive axis labels: If provided (e.g., "Time (hours)", "Distance (miles)"), place CENTERED along axes at midpoint with MINIMAL spacing. X-axis: center horizontally, below axis (yshift=-0.2cm or anchor=north). Y-axis: center vertically, left of axis (xshift=-0.2cm or anchor=east), rotated 90°. Always also place $x$ at end of x-axis and $y$ at end of y-axis
+
+STEM-AND-LEAF PLOT SPECIFIC RULES:
+- Structure: Two-column layout (stem left, leaf right), vertical separator line
+- Header: Include "stem" and "leaf" headers at top, separated by horizontal line
+- Stems: List in ascending order, right-aligned, one per row
+- Leaves: List for each stem in ascending order, left-aligned, consistent spacing (0.2-0.3 units between digits)
+- Spacing: Consistent row spacing (0.4-0.5 units)
+- Include all data points mentioned - count stems and leaves to verify completeness
+
+HISTOGRAM SPECIFIC RULES:
+- Structure: Frequency distribution with bins/ranges on x-axis, frequency on y-axis
+- X-axis: Label bins/ranges clearly (e.g., "Height (cm)")
+- Y-axis: Label frequency clearly (e.g., "Frequency", "Count")
+- Bars: Adjacent with no gaps (unlike bar charts), each bar spans full bin width
+- Title: Place above histogram, centered
+- Y-axis: Set range (0 to max + padding), use regular intervals, label all major ticks
+- Bar height: Align precisely with frequency value
+- Include all bins mentioned - count and verify each has correct frequency""" + get_styling_instructions()
 
 
 def get_user_prompt(description: str) -> str:
@@ -188,11 +181,53 @@ def get_user_prompt(description: str) -> str:
 {description}
 
 FOR BAR CHARTS (if applicable):
-- Include EVERY bar mentioned in the description - do not skip any categories or bars
-- Place ALL labels exactly as specified (x-axis labels, y-axis labels, legend labels, title)
-- Ensure the scale matches the description (y-axis range, increments)
-- For double/grouped bars: Each category must have the exact number of bars specified (e.g., 2 bars per category for double bar charts)
-- Verify completeness: Count all categories and bars to ensure nothing is missing
+- Include EVERY bar mentioned - count categories and verify correct number of bars
+- Place ALL labels exactly as specified (x-axis, y-axis, legend, title)
+- Ensure scale matches description (y-axis range, increments)
+- For double/grouped bars: Each category must have exact number specified (e.g., 2 bars per category)
+
+FOR HISTOGRAMS (if applicable):
+- Bars are adjacent with no gaps (unlike bar charts), each bar spans full bin width
+- X-axis: Label bins/ranges clearly, Y-axis: Label frequency clearly
+- Include all bins mentioned - count and verify each has correct frequency
+- Title: Place above histogram, centered
+- Y-axis: Set range (0 to max + padding), use regular intervals, label all major ticks
+- Bar height: Align precisely with frequency value
+
+FOR STEM-AND-LEAF PLOTS (if applicable):
+- Two-column layout (stem left, leaf right), vertical separator line
+- Include "stem" and "leaf" headers at top, separated by horizontal line
+- List stems in ascending order, right-aligned, one per row
+- List leaves for each stem in ascending order, left-aligned, consistent spacing (0.2-0.3 units)
+- Include all data points mentioned - count stems and leaves to verify completeness
+
+FOR GEOMETRIC DIAGRAMS WITH ANGLES (if applicable):
+- Draw all lines, rays, and line segments mentioned
+- All lines must have same thickness (consistent line width, e.g., 1pt or 1.5pt)
+- Mark all points with labels (A, B, C, etc.) using \\node or \\filldraw
+- For each angle mentioned, draw arc connecting rays/lines
+- Include all angle labels - count and verify each appears
+- Angle labels: Contain exact mathematical expression, convert to LaTeX math mode ($...$), include \\circ for degrees
+- Angle label placement: Place OUTSIDE arc area with offset positioning, do not overlap with arc
+
+FOR COORDINATE PLANES/GRAPHS (if applicable):
+- Apply all COMMON GRAPH RULES from system prompt
+- Draw both x-axis and y-axis as thick lines with SAME thickness (e.g., line width=2pt) with arrows at both ends using <-> style
+- Grid: ALWAYS shown, use light gray color, thinner than axes, grid lines must extend to cover full length of axes including arrow regions, grid lines must be positioned exactly where tick marks are placed (each tick mark lies ON a grid line)
+- Place tick marks at scale intervals exactly ON grid lines (not offset), label all major ticks, make tick marks slightly larger/more visible (e.g., length 0.3-0.4cm)
+- Label spacing: Use offset positioning (anchor=north with yshift for x-axis, anchor=east with xshift for y-axis) for number labels, but tick marks must be ON grid lines
+- Grid cells must be square even when scales differ
+- Axes should not extend more than 1 tick beyond last data point
+- Scale each axis independently to fit data range
+
+FOR FIRST-QUADRANT-ONLY GRAPHS (if description shows only positive x and y values):
+- Apply all COMMON GRAPH RULES from system prompt
+- Draw axes with arrows at BOTH ends (left/right for x-axis, up/down for y-axis)
+- Tick spacing: Horizontal spacing between ticks on x-axis MUST equal vertical spacing between ticks on y-axis
+- Show only positive numbers on both axes (1, 2, 3, ...), starting from 1
+- Label spacing: Use offset positioning (anchor=north with yshift for x-axis, anchor=east with xshift for y-axis)
+- Descriptive axis labels: If provided, place CENTERED along axes at midpoint with MINIMAL spacing. X-axis: center horizontally, below axis (yshift=-0.2cm or anchor=north). Y-axis: center vertically, left of axis (xshift=-0.2cm or anchor=east), rotated 90°. Always also place $x$ at end of x-axis and $y$ at end of y-axis
+- Extend axes slightly beyond last number shown
 
 Return only the TikZ code (the content that goes inside \\begin{{tikzpicture}}...\\end{{tikzpicture}}), 
 without any markdown formatting, explanations, or code blocks. The code should be ready to compile."""
@@ -201,14 +236,14 @@ without any markdown formatting, explanations, or code blocks. The code should b
 class OpenAIProvider:
     """OpenAI GPT provider for TikZ code generation."""
     
-    def __init__(self, api_key: Optional[str] = None, model: str = "gpt-5.2", temperature: float = 0.3):
+    def __init__(self, api_key: Optional[str] = None, model: str = "gpt-5.2", temperature: float = 1.0):
         """
         Initialize OpenAI provider.
         
         Args:
             api_key: OpenAI API key (defaults to OPENAI_API_KEY env var)
             model: Model name (default: gpt-5.2)
-            temperature: Sampling temperature (default: 0.3)
+            temperature: Sampling temperature (default: 1.0)
         """
         try:
             from openai import OpenAI
@@ -290,18 +325,18 @@ class OpenAIProvider:
 class GeminiProvider:
     """Google Gemini provider for TikZ code generation."""
     
-    def __init__(self, api_key: Optional[str] = None, model: str = "gemini-3-flash-preview", temperature: float = 0.3):
+    def __init__(self, api_key: Optional[str] = None, model: str = "gemini-3-flash-preview", temperature: float = 1.0):
         """
         Initialize Gemini provider.
         
         Args:
             api_key: Google API key (defaults to GOOGLE_API_KEY env var)
             model: Model name (default: gemini-3-flash-preview)
-            temperature: Sampling temperature (default: 0.3)
+            temperature: Sampling temperature (default: 1.0)
         """
         try:
             import google.generativeai as genai
-        except ImportError:
+        except ImportError as e:
             raise ConfigurationError(
                 "google-generativeai package not installed. Install with: pip install google-generativeai"
             )
