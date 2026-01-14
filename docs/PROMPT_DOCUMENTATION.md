@@ -134,10 +134,11 @@ Shared rules for all graph types:
 
 - **Both axes**: Same thickness (e.g., line width=2pt), thicker than grid (grid: 0.5-1pt)
 - **Arrows**: Both ends of each axis
-- **Grid**: ALWAYS shown on all Cartesian coordinate graphs, align with tick marks, cells must be square
+- **Grid**: ALWAYS shown on all Cartesian coordinate graphs. **CRITICAL**: Grid spacing must match the distance between consecutive tick marks. Calculate grid line intervals based on tick mark spacing (e.g., if ticks are at 0, 2, 4, 6, 8, 10, draw grid lines every 2 units; if minor ticks are at 1, 3, 5, 7, 9, also draw grid lines every 1 unit). Grid lines must be positioned exactly where tick marks are placed (each tick mark lies ON a grid line), cells must be square, grid lines must extend to cover the full length of axes including arrow regions
+- **Tick marks**: Must be drawn exactly ON the grid lines (not offset above/below/left/right of grid lines), make them slightly larger/more visible (e.g., length 0.3-0.4cm for x-axis ticks, 0.3-0.4cm for y-axis ticks)
 - **Origin**: Single '0' at intersection (0,0), not on both axes
 - **Axis labels**: Use math mode `$x$` and `$y$` (not plain text), placed at END of each axis (positive end)
-- **Label spacing**: Number labels must have visible spacing/offset from tick marks (use anchor=north/east with shift)
+- **Label spacing**: Number labels must have visible spacing/offset from tick marks (use anchor=north/east with shift), but tick marks themselves must be positioned ON grid lines
 - **Scale independence**: X and y axes can have different scales, scaled independently based on data range
 - **Visual scaling**: Adjust independently per axis to fit all data and labels
 
@@ -145,7 +146,7 @@ Shared rules for all graph types:
 Additional rules for general coordinate planes:
 
 - Apply all COMMON GRAPH RULES above
-- **Tick marks**: Place at scale intervals for each axis, label all major ticks
+- **Tick marks**: Place at scale intervals for each axis, label all major ticks. **Grid spacing must be adjusted to match tick mark intervals** - if ticks are spaced every N units, grid lines must be drawn every N units at the exact same positions as tick marks. If minor ticks are present, draw additional grid lines at minor tick positions. Make tick marks slightly larger/more visible (e.g., length 0.3-0.4cm)
 - **Grid cells**: Must be square even when scales differ
 
 ### 13. First-Quadrant-Only Graphs
@@ -153,6 +154,7 @@ Specialized rules for graphs showing only positive values:
 
 - Apply all COMMON GRAPH RULES above
 - **Tick spacing**: Horizontal spacing between ticks on x-axis MUST equal vertical spacing between ticks on y-axis (ensures square grid cells)
+- **Grid spacing**: Grid line intervals must match tick mark intervals exactly (e.g., if ticks are every 2 units, grid lines every 2 units; if minor ticks are every 1 unit, also draw grid lines every 1 unit)
 - **Tick marks**: Show only positive numbers (1, 2, 3, ...) on both axes, starting from 1
 - **Range**: Axes extend slightly beyond the last number shown (e.g., if showing 1-9, extend to ~10)
 - **Descriptive axis labels**: If provided (e.g., "Time (hours)", "Distance (miles)"), place CENTERED along axes at midpoint with MINIMAL spacing. X-axis: center horizontally, below axis (yshift=-0.2cm or anchor=north). Y-axis: center vertically, left of axis (xshift=-0.2cm or anchor=east), rotated 90°. Always also place `$x$` at end of x-axis and `$y$` at end of y-axis
@@ -223,9 +225,9 @@ FOR GEOMETRIC DIAGRAMS WITH ANGLES (if applicable):
 FOR COORDINATE PLANES/GRAPHS (if applicable):
 - Apply all COMMON GRAPH RULES from system prompt
 - Draw both x-axis and y-axis as thick lines with SAME thickness (e.g., line width=2pt) with arrows at both ends using <-> style
-- Grid: ALWAYS shown, use light gray color, thinner than axes
-- Place tick marks at scale intervals, label all major ticks
-- Label spacing: Use offset positioning (anchor=north with yshift for x-axis, anchor=east with xshift for y-axis)
+- Grid: ALWAYS shown, use light gray color, thinner than axes. **CRITICAL**: Grid spacing must match the distance between consecutive tick marks. Calculate grid line intervals based on tick mark spacing described (e.g., if ticks are at 0, 2, 4, 6, 8, 10, draw grid lines every 2 units; if minor ticks are at 1, 3, 5, 7, 9, also draw grid lines every 1 unit). Grid lines must extend to cover full length of axes including arrow regions, grid lines must be positioned exactly where tick marks are placed (each tick mark lies ON a grid line)
+- Place tick marks at scale intervals exactly ON grid lines (not offset), label all major ticks, make tick marks slightly larger/more visible (e.g., length 0.3-0.4cm)
+- Label spacing: Use offset positioning (anchor=north with yshift for x-axis, anchor=east with xshift for y-axis) for number labels, but tick marks must be ON grid lines
 - Grid cells must be square even when scales differ
 - Axes should not extend more than 1 tick beyond last data point
 - Scale each axis independently to fit data range
@@ -234,6 +236,7 @@ FOR FIRST-QUADRANT-ONLY GRAPHS (if description shows only positive x and y value
 - Apply all COMMON GRAPH RULES from system prompt
 - Draw axes with arrows at BOTH ends (left/right for x-axis, up/down for y-axis)
 - Tick spacing: Horizontal spacing between ticks on x-axis MUST equal vertical spacing between ticks on y-axis
+- Grid spacing: Grid line intervals must match tick mark intervals exactly (e.g., if ticks are every 2 units, grid lines every 2 units; if minor ticks are every 1 unit, also draw grid lines every 1 unit)
 - Show only positive numbers on both axes (1, 2, 3, ...), starting from 1
 - Label spacing: Use offset positioning (anchor=north with yshift for x-axis, anchor=east with xshift for y-axis)
 - Descriptive axis labels: If provided, place CENTERED along axes at midpoint with MINIMAL spacing. X-axis: center horizontally, below axis (yshift=-0.2cm or anchor=north). Y-axis: center vertically, left of axis (xshift=-0.2cm or anchor=east), rotated 90°. Always also place $x$ at end of x-axis and $y$ at end of y-axis
@@ -420,6 +423,7 @@ For first-quadrant graphs with descriptive labels:
 - Both axes same thickness, thicker than grid
 - Arrows at both ends of each axis
 - Grid always shown, square cells, grid lines extend to cover full length of axes including arrow regions
+- **CRITICAL**: Grid spacing must match the distance between consecutive tick marks. Calculate grid line intervals based on tick mark spacing (e.g., if ticks are at 0, 2, 4, 6, 8, 10, draw grid lines every 2 units; if minor ticks are at 1, 3, 5, 7, 9, also draw grid lines every 1 unit)
 - **Critical**: Grid lines must be positioned exactly where tick marks are placed - each tick mark lies ON a grid line (not offset)
 - Tick marks must be drawn exactly ON the grid lines (not offset above/below/left/right), make them slightly larger/more visible (e.g., length 0.3-0.4cm)
 - Single origin label
@@ -434,6 +438,7 @@ For first-quadrant graphs with descriptive labels:
 **Key Points**:
 - Applies COMMON GRAPH RULES
 - Tick marks at scale intervals
+- **Grid spacing must be adjusted to match tick mark intervals** - if ticks are spaced every N units, grid lines must be drawn every N units at the exact same positions as tick marks. If minor ticks are present, draw additional grid lines at minor tick positions
 - Square grid cells
 
 ### Section 13: First-Quadrant-Only Graphs Rules
@@ -442,6 +447,7 @@ For first-quadrant graphs with descriptive labels:
 **Key Points**:
 - Applies COMMON GRAPH RULES
 - Equal tick spacing for square grid cells
+- **Grid spacing**: Grid line intervals must match tick mark intervals exactly (e.g., if ticks are every 2 units, grid lines every 2 units; if minor ticks are every 1 unit, also draw grid lines every 1 unit)
 - Only positive numbers shown
 - Descriptive labels centered along axes at midpoint with minimal spacing
 - Standard `$x$` and `$y$` labels at axis ends
@@ -526,7 +532,16 @@ To modify the prompts:
 
 ## Version History
 
-- **v3.1** (Current): Optimized prompt structure
+- **v3.2** (Current): Enhanced grid spacing rules
+  - **Grid spacing matching**: Added critical rule that grid spacing must match the distance between consecutive tick marks
+  - **Grid calculation**: Explicit instructions to calculate grid line intervals based on tick mark spacing (e.g., if ticks are at 0, 2, 4, 6, 8, 10, draw grid lines every 2 units)
+  - **Minor tick handling**: Instructions to draw additional grid lines at minor tick positions when present
+  - **Coordinate plane rules**: Updated to require grid spacing adjustment to match tick mark intervals
+  - **First-quadrant graphs**: Added explicit grid spacing rule matching tick mark intervals
+  - **User prompt updates**: Enhanced coordinate plane and first-quadrant graph sections with grid spacing instructions
+  - Ensures grid lines and tick marks always coincide perfectly
+
+- **v3.1**: Optimized prompt structure
   - **Optimization**: Created "FONT SIZE SYNTAX" section - consolidated 4 duplicate rules into one
   - **Optimization**: Created "COMMON GRAPH RULES" section - shared rules for all graph types
   - **Optimization**: User prompt references common rules instead of duplicating them
@@ -539,6 +554,8 @@ To modify the prompts:
   - Both axes same thickness requirement
   - Grid always shown for all Cartesian coordinate graphs
   - Enhanced label spacing and positioning rules
+  - Tick marks must be drawn ON grid lines (not offset)
+  - Tick marks made slightly larger/more visible (0.3-0.4cm length)
 
 - **v3.0**: Enhanced graph and axis label rules
   - Font size specifications: `\Large` for tick labels, `\huge` for axis labels
